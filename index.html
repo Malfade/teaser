@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>◎ U.G.A. — СКОРО</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>◎</text></svg>">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #050505;
+      --accent: #34d399;
+      --accent-dim: rgba(52, 211, 153, 0.15);
+      --accent-glow: rgba(52, 211, 153, 0.05);
+      --text: #e5e5e5;
+      --text-dim: #555;
+      --border: #1a1a1a;
+      --red: #f87171;
+      --amber: #fbbf24;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'JetBrains Mono', monospace;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(52, 211, 153, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(52, 211, 153, 0.03) 1px, transparent 1px);
+      background-size: 60px 60px;
+      pointer-events: none;
+    }
+
+    .scanline {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--accent-dim), transparent);
+      animation: scan 6s linear infinite;
+      pointer-events: none;
+      z-index: 100;
+    }
+
+    @keyframes scan {
+      0% { transform: translateY(-10px); }
+      100% { transform: translateY(100vh); }
+    }
+
+    .vignette {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,0.5) 100%);
+      pointer-events: none;
+      z-index: 99;
+    }
+
+    .noise {
+      position: fixed;
+      inset: 0;
+      opacity: 0.03;
+      pointer-events: none;
+      z-index: 98;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    .container {
+      position: relative;
+      z-index: 10;
+      text-align: center;
+      padding: 2rem;
+      max-width: 700px;
+      width: 100%;
+    }
+
+    .logo-symbol {
+      font-size: 4rem;
+      color: var(--accent);
+      animation: pulse-glow 3s ease-in-out infinite;
+    }
+
+    @keyframes pulse-glow {
+      0%, 100% { text-shadow: 0 0 40px rgba(52,211,153,0.1); }
+      50% { text-shadow: 0 0 60px rgba(52,211,153,0.2); }
+    }
+
+    .logo-title {
+      font-size: 1.6rem;
+      letter-spacing: 0.4em;
+      font-weight: 700;
+      margin-top: 0.5rem;
+    }
+
+    .logo-subtitle {
+      font-size: 0.6rem;
+      letter-spacing: 0.6em;
+      color: var(--text-dim);
+      margin-top: 0.4rem;
+    }
+
+    .status {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      margin: 2rem 0 2.5rem;
+      font-size: 0.65rem;
+      color: var(--text-dim);
+      letter-spacing: 0.15em;
+    }
+
+    .status-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: blink 2s ease-in-out infinite;
+    }
+
+    .status-dot.paused { background: var(--amber); animation: none; }
+    .status-dot.ended { background: var(--red); animation: none; }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    .countdown-label {
+      font-size: 0.55rem;
+      letter-spacing: 0.5em;
+      color: var(--text-dim);
+      margin-bottom: 1.2rem;
+    }
+
+    .countdown {
+      display: flex;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .countdown-block {
+      background: rgba(255,255,255,0.02);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem 1.2rem;
+      min-width: 80px;
+    }
+
+    .countdown-value {
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: var(--accent);
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .countdown-unit {
+      font-size: 0.5rem;
+      color: var(--text-dim);
+      letter-spacing: 0.3em;
+      margin-top: 0.4rem;
+    }
+
+    .progress-container { margin: 1.5rem 0; }
+
+    .progress-bar {
+      height: 2px;
+      background: var(--border);
+      border-radius: 1px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      transition: width 1s linear;
+    }
+
+    .progress-labels {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 0.4rem;
+      font-size: 0.45rem;
+      color: var(--text-dim);
+      letter-spacing: 0.1em;
+    }
+
+    .reveal { display: none; }
+    .reveal.active { display: block; animation: fadeUp 0.8s ease-out forwards; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .separator {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin: 1.5rem 0;
+    }
+
+    .separator-line {
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border), transparent);
+    }
+
+    .separator-text {
+      font-size: 0.5rem;
+      color: var(--text-dim);
+      letter-spacing: 0.3em;
+    }
+
+    .reveal-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      margin-top: 1.5rem;
+      padding: 0.8rem 2rem;
+      background: var(--accent-dim);
+      border: 1px solid rgba(52, 211, 153, 0.3);
+      border-radius: 6px;
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.75rem;
+      letter-spacing: 0.2em;
+      font-weight: 500;
+      transition: all 0.3s;
+    }
+
+    .reveal-link:hover {
+      background: rgba(52, 211, 153, 0.2);
+      border-color: var(--accent);
+      box-shadow: 0 0 30px var(--accent-glow);
+    }
+
+    .footer {
+      position: fixed;
+      bottom: 1.5rem;
+      left: 0; right: 0;
+      text-align: center;
+      font-size: 0.45rem;
+      color: #333;
+      letter-spacing: 0.3em;
+      z-index: 10;
+    }
+
+    @media (max-width: 600px) {
+      .countdown-block { min-width: 60px; padding: 0.7rem 0.8rem; }
+      .countdown-value { font-size: 1.6rem; }
+      .logo-symbol { font-size: 3rem; }
+      .logo-title { font-size: 1.2rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="scanline"></div>
+  <div class="vignette"></div>
+  <div class="noise"></div>
+
+  <div class="container">
+    <div class="logo">
+      <div class="logo-symbol">◎</div>
+      <div class="logo-title">UNIFIED GLOBAL ARCHIVE</div>
+      <div class="logo-subtitle">СИСТЕМА МОНИТОРИНГА И АРХИВАЦИИ ДАННЫХ</div>
+    </div>
+
+    <div class="status">
+      <span class="status-dot" id="statusDot"></span>
+      <span id="statusText">ИНИЦИАЛИЗАЦИЯ ОБРАТНОГО ОТСЧЁТА</span>
+    </div>
+
+    <div id="countdownSection">
+      <div class="countdown-label">ДОСТУП К АРХИВУ БУДЕТ ОТКРЫТ ЧЕРЕЗ</div>
+
+      <div class="countdown">
+        <div class="countdown-block">
+          <div class="countdown-value" id="days">00</div>
+          <div class="countdown-unit">ДНЕЙ</div>
+        </div>
+        <div class="countdown-block">
+          <div class="countdown-value" id="hours">00</div>
+          <div class="countdown-unit">ЧАСОВ</div>
+        </div>
+        <div class="countdown-block">
+          <div class="countdown-value" id="minutes">00</div>
+          <div class="countdown-unit">МИНУТ</div>
+        </div>
+        <div class="countdown-block">
+          <div class="countdown-value" id="seconds">00</div>
+          <div class="countdown-unit">СЕКУНД</div>
+        </div>
+      </div>
+
+      <div class="progress-container">
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="progress-labels">
+          <span>ЗАПУСК ПРОТОКОЛА</span>
+          <span id="progressPercent">0%</span>
+          <span>ДОСТУП РАЗРЕШЁН</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="reveal" id="revealSection">
+      <div class="separator">
+        <div class="separator-line"></div>
+        <div class="separator-text">ПРОТОКОЛ ЗАВЕРШЁН</div>
+        <div class="separator-line"></div>
+      </div>
+      <p style="font-size: 0.7rem; color: var(--accent); margin-top: 1rem; letter-spacing: 0.1em;">
+        ДОСТУП К АРХИВУ РАЗРЕШЁН
+      </p>
+      <p style="font-size: 0.5rem; color: var(--text-dim); margin-top: 0.5rem;">
+        Все модули активированы. Добро пожаловать, оператор.
+      </p>
+      <a href="#" class="reveal-link" id="archiveLink">ВОЙТИ В АРХИВ →</a>
+    </div>
+  </div>
+
+  <div class="footer">
+    ДОКУМЕНТ КЛАССИФИКАЦИИ: ОТКРЫТЫЙ • ПРОТОКОЛ: TEASER-001 • U.G.A. v7.4
+  </div>
+
+  <script src="config.js"></script>
+  <script src="timer.js"></script>
+  <script>
+    let state = UGATimer.loadState();
+    let intervalId = null;
+
+    document.getElementById("archiveLink").href =
+      localStorage.getItem("uga_teaser_archive_url") || UGA_CONFIG.ARCHIVE_URL;
+
+    function updateStatus() {
+      const dot = document.getElementById("statusDot");
+      const text = document.getElementById("statusText");
+
+      if (state.finished) {
+        dot.className = "status-dot ended";
+        text.textContent = "ПРОТОКОЛ ЗАВЕРШЁН — ДОСТУП ОТКРЫТ";
+      } else if (state.paused) {
+        dot.className = "status-dot paused";
+        text.textContent = "ОБРАТНЫЙ ОТСЧЁТ ПРИОСТАНОВЛЕН";
+      } else {
+        dot.className = "status-dot";
+        text.textContent = "ОБРАТНЫЙ ОТСЧЁТ АКТИВЕН";
+      }
+    }
+
+    function onFinished() {
+      document.getElementById("revealSection").classList.add("active");
+      updateStatus();
+    }
+
+    function updateDisplay() {
+      state = UGATimer.tick(state);
+      const remaining = UGATimer.getRemaining(state);
+      const t = UGATimer.formatRemaining(remaining);
+
+      document.getElementById("days").textContent = String(t.days).padStart(2, "0");
+      document.getElementById("hours").textContent = String(t.hours).padStart(2, "0");
+      document.getElementById("minutes").textContent = String(t.minutes).padStart(2, "0");
+      document.getElementById("seconds").textContent = String(t.seconds).padStart(2, "0");
+
+      const pct = UGATimer.getProgress(state);
+      document.getElementById("progressFill").style.width = pct + "%";
+      document.getElementById("progressPercent").textContent = pct.toFixed(1) + "%";
+
+      updateStatus();
+
+      if (state.finished) {
+        if (intervalId) { clearInterval(intervalId); intervalId = null; }
+        onFinished();
+      }
+    }
+
+    if (state.finished) {
+      updateDisplay();
+      onFinished();
+    } else if (state.paused) {
+      updateDisplay();
+    } else {
+      intervalId = setInterval(updateDisplay, 1000);
+      updateDisplay();
+    }
+  </script>
+</body>
+</html>
